@@ -16,7 +16,15 @@ public class TripResponse {
     private String TripId;
     private String description;
     private Double totalCost;
-    private String  Image;
+    private String Image;
     private Date startDate;
     private Date endDate;
+    
+    // New fields for Cards
+    private String destinationName;
+    private Integer noOfPeople;
+    private Double rating; // Placeholder or actual if available
+    private Integer reviews; // Placeholder
+    private String category; // e.g., ADVENTURE, BEACH (derived or hardcoded for now)
+    private String duration; // e.g., "5 days"
 }

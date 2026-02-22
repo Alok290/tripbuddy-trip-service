@@ -18,7 +18,7 @@ import java.util.List;
 public class Trip {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private String tripId;
+    private Integer tripId;
     @Column(nullable = false)
     private Integer userId;  // to create or list  a Trip
     @Column(nullable = false)

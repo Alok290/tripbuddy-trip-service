@@ -27,7 +27,7 @@ public class TripController {
     @PostMapping("/create")
     public ResponseEntity<String> createTrip(@RequestBody TripRequest tripRequest) throws Exception{
 
-        log.info("Received request to create trip for userId: {}");
+        log.info("Received request to create trip for userId: {}", tripRequest.getUserId());
         try{
            String response =  tripService.createNewTrip(tripRequest);
             return new ResponseEntity<>(response, HttpStatus.CREATED);
@@ -37,17 +37,67 @@ public class TripController {
 
     }
     
-    //get all trips
+    //get all trips (paginated)
     @GetMapping("/get/Trips")
-    public ResponseEntity<List<TripResponse>> getAllTrips()throws Exception{
-        log.info("Get all trips request began");
-        List<TripResponse> tripResponse = new ArrayList<>();
+    public ResponseEntity<java.util.Map<String, Object>> getAllTrips(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "9") int size
+    ) {
+        log.info("Get all trips paginated request began");
         try{
-            tripResponse = tripService.getAllTrips();
-            return new ResponseEntity<>(tripResponse,HttpStatus.OK);
+            // Call service with null filters for getting all
+            java.util.Map<String, Object> response = tripService.getAllTripsPayload(page, size, null, null, null);
+            return new ResponseEntity<>(response, HttpStatus.OK);
         }
         catch (Exception e){
-            return new ResponseEntity<>(tripResponse,HttpStatus.CONFLICT);
+            return new ResponseEntity<>(null, HttpStatus.CONFLICT);
+        }
+    }
+
+    // NEW API: Search Trips
+    @GetMapping("/search")
+    public ResponseEntity<java.util.Map<String, Object>> searchTrips(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "9") int size,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice
+    ) {
+        log.info("Search trips request began with location: {}, minPrice: {}, maxPrice: {}", location, minPrice, maxPrice);
+        try{
+            java.util.Map<String, Object> response = tripService.getAllTripsPayload(page, size, location, minPrice, maxPrice);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+        catch (Exception e){
+            return new ResponseEntity<>(null, HttpStatus.CONFLICT);
+        }
+    }
+
+    @GetMapping("/get/trending")
+    public ResponseEntity<List<TripResponse>> getTrendingTrips() throws Exception {
+        log.info("Get trending trips request began");
+        // For now, returning all trips or a subset could act as trending
+        List<TripResponse> tripResponse = new ArrayList<>();
+        try {
+            tripResponse = tripService.getAllTrips(); 
+            // In a real scenario, we might sort by views or bookings here
+            return new ResponseEntity<>(tripResponse, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(tripResponse, HttpStatus.CONFLICT);
+        }
+    }
+
+    @GetMapping("/get/featured")
+    public ResponseEntity<List<TripResponse>> getFeaturedTrips() throws Exception {
+        log.info("Get featured trips request began");
+        // For now, returning all trips acts as featured
+        List<TripResponse> tripResponse = new ArrayList<>();
+        try {
+            tripResponse = tripService.getAllTrips();
+            // Implement simple "Featured" logic if needed, e.g., filter by rating > 4.5
+            return new ResponseEntity<>(tripResponse, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(tripResponse, HttpStatus.CONFLICT);
         }
     }
 
@@ -86,6 +136,18 @@ public class TripController {
             return new ResponseEntity<>(tripResponse,HttpStatus.ACCEPTED);
         }catch (Exception e){
             return new ResponseEntity<>(tripResponse,HttpStatus.BAD_GATEWAY);
+        }
+    }
+
+    @GetMapping("/get/trip/{tripId}")
+    public ResponseEntity<TripResponse> getTripById(@PathVariable String tripId) throws Exception {
+        log.info("Get trip by tripId request began for id: {}", tripId);
+        try {
+            TripResponse tripResponse = tripService.getTripById(tripId);
+            return new ResponseEntity<>(tripResponse, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("Error getting trip: {}", e.getMessage());
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
     }
 
